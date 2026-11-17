@@ -13,11 +13,18 @@ namespace Tsp.Controllers
     {
         private readonly CityModel[] _cities;
         private readonly double _scale;
+        private readonly double _maxX;
 
         public DrawingCitiesController(CityModel[] cities, double scale = 1d)
         {
             _cities = cities;
             _scale = scale;
+
+            foreach (var city in cities)
+            {
+                if (city.CityX > _maxX)
+                    _maxX = city.CityX;
+            }
         }
 
         /// <summary>
@@ -39,20 +46,23 @@ namespace Tsp.Controllers
             if (maxX <= 0d && maxY <= 0d)
                 return 1d;
 
-            var scaleX = maxX > 0d ? width / maxX : double.MaxValue;
-            var scaleY = maxY > 0d ? height / maxY : double.MaxValue;
+            // map is drawn rotated (see X/Y below): CityY spans the width, CityX the height
+            var scaleX = maxY > 0d ? width / maxY : double.MaxValue;
+            var scaleY = maxX > 0d ? height / maxX : double.MaxValue;
 
             return Math.Min(scaleX, scaleY);
         }
 
+        // TSP files (e.g. national TSPs from math.uwaterloo.ca) store latitude first and longitude second,
+        // so the map is rotated by 90 degrees: longitude goes right, latitude goes up (north at the top)
         private int X(CityModel city)
         {
-            return (int) (city.CityX * _scale);
+            return (int) (city.CityY * _scale);
         }
 
         private int Y(CityModel city)
         {
-            return (int) (city.CityY * _scale);
+            return (int) ((_maxX - city.CityX) * _scale);
         }
 
         private Line CreatePoint(int x, int y)
