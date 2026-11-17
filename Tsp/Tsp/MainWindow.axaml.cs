@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Drawing.Imaging;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Windows;
-using Microsoft.Win32;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using Tsp.Controllers;
 using Tsp.Models;
 using Tsp.ViewModels;
@@ -64,21 +65,18 @@ namespace Tsp
             logCsvFile.Save();
         }
 
-        private void ButtonLoadData_Click(object sender, RoutedEventArgs e)
+        private async void ButtonLoadData_Click(object sender, RoutedEventArgs e)
         {
-            var openFileDialog = new OpenFileDialog();
+            var result = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions());
 
-            var result = openFileDialog.ShowDialog(this);
-
-            if (result == true)
+            if (result.Count > 0)
             {
-                var loadTspFile = new LoadTspFileController(openFileDialog.FileName);
+                var loadTspFile = new LoadTspFileController(result[0].TryGetLocalPath());
                 loadTspFile.OnLoadingFinishedEvent += loadTspFile_OnLoadingFinishedEvent;
 
                 _progressWindow = new ProgressWindow();
-                _progressWindow.Owner = this;
                 _progressWindow.ListenChangesFrom(loadTspFile);
-                _progressWindow.Show();
+                _progressWindow.Show(this);
 
                 Task.Run(() => loadTspFile.GetCities());
             }
@@ -119,7 +117,8 @@ namespace Tsp
 
         private void OnAlgorithmFinishedEvent()
         {
-            EnableAllControls();
+            // runs on the worker thread - Avalonia requires UI updates on the UI thread
+            Dispatcher.Invoke(EnableAllControls);
             ClearAndSaveAll();
         }
 
@@ -169,28 +168,27 @@ namespace Tsp
                 _algorithmCancellationToken.Token);
         }
 
-        private void ButtonSaveBMP_Click(object sender, RoutedEventArgs e)
+        private async void ButtonSaveBMP_Click(object sender, RoutedEventArgs e)
         {
             if (_bestInd != null)
             {
-                SaveFileDialog dialog = new SaveFileDialog();
+                var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions());
 
-                var result = dialog.ShowDialog(this);
-
-                if (result == true)
+                if (file != null)
                 {
                     DrawingCitiesController drawingCities =
                         new DrawingCitiesController(_bestInd.CityModels);
 
-                    var bmp = drawingCities.GenerateBitmap((int)MapGrid.ActualWidth, (int)MapGrid.ActualHeight);
+                    var bmp = drawingCities.GenerateBitmap((int)MapGrid.Bounds.Width, (int)MapGrid.Bounds.Height);
 
                     try
                     {
-                        bmp.Save(dialog.FileName, ImageFormat.Png);
+                        using (var stream = await file.OpenWriteAsync())
+                            bmp.Save(stream, PngBitmapEncoderOptions.Default);
                     }
                     catch (Exception exception)
                     {
-                        MessageBox.Show(exception.Message);
+                        await MessageBox.Show(this, exception.Message);
                     }
                 }
             }

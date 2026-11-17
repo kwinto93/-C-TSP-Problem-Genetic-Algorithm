@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- UI-free part of the application: models, algorithms, TSPLIB loading and CSV logging. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Tsp</RootNamespace>
+    <AssemblyName>Tsp.Core</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Product>Tsp</Product>
+    <Copyright>Copyright ©  2015</Copyright>
+    <Version>1.0.0.0</Version>
+  </PropertyGroup>
+
+</Project>

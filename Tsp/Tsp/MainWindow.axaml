@@ -1,17 +1,21 @@
-﻿<Window x:Class="Tsp.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window x:Class="Tsp.MainWindow"
+        xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:conv="clr-namespace:Tsp.Converters"
-        ResizeMode="NoResize"
+        xmlns:vm="clr-namespace:Tsp.ViewModels;assembly=Tsp.Core"
+        x:DataType="vm:OptionsViewModel"
+        CanResize="False"
         WindowState="Normal"
-        WindowStyle="SingleBorderWindow"
         WindowStartupLocation="CenterScreen"
         Title="Problem komiwojażera (TSP Problem) :: Mateusz Kordula :: Politechnika Wrocławska" Height="768" Width="1280">
     <Grid>
         <Grid.Resources>
             <conv:BestInfoConverter x:Key="BestInfoConverter"></conv:BestInfoConverter>
         </Grid.Resources>
-        <GroupBox Header="Options&#xA;" HorizontalAlignment="Left" Margin="900,10,0,0" VerticalAlignment="Top" Height="719" Width="364">
+        <!-- Avalonia has no GroupBox - Border + header TextBlock instead -->
+        <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="3" HorizontalAlignment="Left" Margin="900,10,0,0" VerticalAlignment="Top" Height="719" Width="364">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="Options" Margin="5,2,5,10"></TextBlock>
             <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"></RowDefinition>
@@ -39,7 +43,7 @@
                         <ColumnDefinition Width="5*"></ColumnDefinition>
                         <ColumnDefinition Width="*"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
-                    <Slider IsEnabled="{Binding ControlsEnableBools[2], Mode=OneWay}" Minimum="0" Maximum="1" Interval="500" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding Path=MutationProbability, Mode=TwoWay}" VerticalAlignment="Center" Grid.Column="0"></Slider>
+                    <Slider IsEnabled="{Binding ControlsEnableBools[2], Mode=OneWay}" Minimum="0" Maximum="1" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding Path=MutationProbability, Mode=TwoWay}" VerticalAlignment="Center" Grid.Column="0"></Slider>
                     <TextBlock VerticalAlignment="Center" Grid.Column="1" Text ="{Binding Path=MutationProbability, Mode=OneWay}"></TextBlock>
                 </Grid>
 
@@ -79,7 +83,8 @@
 
                 <ProgressBar Value="{Binding ProgressBarValue, Mode=OneWay}" Grid.Column="0" Grid.Row="8" Grid.ColumnSpan="2" Height="25" Margin="2" Maximum="{Binding MaxGenerationCount, Mode=OneWay}"></ProgressBar>
             </Grid>
-        </GroupBox>
+            </DockPanel>
+        </Border>
         <ScrollViewer HorizontalScrollBarVisibility="Visible" HorizontalAlignment="Left" Height="719" Margin="10,10,0,0" VerticalAlignment="Top" Width="885">
             <Grid x:Name="MapGrid"/>
         </ScrollViewer>
