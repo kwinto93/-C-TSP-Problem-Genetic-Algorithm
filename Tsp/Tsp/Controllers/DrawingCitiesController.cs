@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
@@ -11,10 +12,47 @@ namespace Tsp.Controllers
     public class DrawingCitiesController
     {
         private readonly CityModel[] _cities;
+        private readonly double _scale;
 
-        public DrawingCitiesController(CityModel[] cities)
+        public DrawingCitiesController(CityModel[] cities, double scale = 1d)
         {
             _cities = cities;
+            _scale = scale;
+        }
+
+        /// <summary>
+        /// Scale that fits all cities into width x height, keeping proportions
+        /// (coords are expected to be minimalized, so they start at 0,0)
+        /// </summary>
+        public static double FitScale(IEnumerable<CityModel> cities, double width, double height)
+        {
+            double maxX = 0d, maxY = 0d;
+            foreach (var city in cities)
+            {
+                if (city.CityX > maxX)
+                    maxX = city.CityX;
+
+                if (city.CityY > maxY)
+                    maxY = city.CityY;
+            }
+
+            if (maxX <= 0d && maxY <= 0d)
+                return 1d;
+
+            var scaleX = maxX > 0d ? width / maxX : double.MaxValue;
+            var scaleY = maxY > 0d ? height / maxY : double.MaxValue;
+
+            return Math.Min(scaleX, scaleY);
+        }
+
+        private int X(CityModel city)
+        {
+            return (int) (city.CityX * _scale);
+        }
+
+        private int Y(CityModel city)
+        {
+            return (int) (city.CityY * _scale);
         }
 
         private Line CreatePoint(int x, int y)
@@ -46,7 +84,7 @@ namespace Tsp.Controllers
             ClearAll(destination);
             for (var i = 0; i < _cities.Length; i++)
             {
-                var point = CreatePoint((int) _cities[i].CityX, (int) _cities[i].CityY);
+                var point = CreatePoint(X(_cities[i]), Y(_cities[i]));
 
                 destination.Children.Add(point);
             }
@@ -57,13 +95,13 @@ namespace Tsp.Controllers
             ClearAll(destination);
             for (var i = 0; i < _cities.Length - 1; i++)
             {
-                destination.Children.Add(CreateLine((int) _cities[i].CityX, (int) _cities[i + 1].CityX,
-                    (int) _cities[i].CityY, (int) _cities[i + 1].CityY));
+                destination.Children.Add(CreateLine(X(_cities[i]), X(_cities[i + 1]),
+                    Y(_cities[i]), Y(_cities[i + 1])));
             }
 
             // last connection
-            destination.Children.Add(CreateLine((int) _cities[0].CityX, (int) _cities[_cities.Length - 1].CityX,
-                (int) _cities[0].CityY, (int) _cities[_cities.Length - 1].CityY));
+            destination.Children.Add(CreateLine(X(_cities[0]), X(_cities[_cities.Length - 1]),
+                Y(_cities[0]), Y(_cities[_cities.Length - 1])));
         }
 
         public RenderTargetBitmap GenerateBitmap(int width, int height)
@@ -77,13 +115,13 @@ namespace Tsp.Controllers
 
                 for (var i = 0; i < _cities.Length - 1; i++)
                 {
-                    g.DrawLine(pen, new Point((int) _cities[i].CityX, (int) _cities[i].CityY), new Point((int) _cities[i + 1].CityX,
-                        (int) _cities[i + 1].CityY));
+                    g.DrawLine(pen, new Point(X(_cities[i]), Y(_cities[i])), new Point(X(_cities[i + 1]),
+                        Y(_cities[i + 1])));
                 }
 
                 // last connection
-                g.DrawLine(pen, new Point((int)_cities[0].CityX, (int)_cities[0].CityY),
-                    new Point((int)_cities[_cities.Length - 1].CityX, (int)_cities[_cities.Length - 1].CityY));
+                g.DrawLine(pen, new Point(X(_cities[0]), Y(_cities[0])),
+                    new Point(X(_cities[_cities.Length - 1]), Y(_cities[_cities.Length - 1])));
             }
 
             return bmp;

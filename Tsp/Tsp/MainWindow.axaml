@@ -85,7 +85,7 @@
             </Grid>
             </DockPanel>
         </Border>
-        <ScrollViewer HorizontalScrollBarVisibility="Visible" HorizontalAlignment="Left" Height="719" Margin="10,10,0,0" VerticalAlignment="Top" Width="885">
+        <ScrollViewer x:Name="MapScrollViewer" HorizontalScrollBarVisibility="Visible" HorizontalAlignment="Left" Height="719" Margin="10,10,0,0" VerticalAlignment="Top" Width="885">
             <Grid x:Name="MapGrid"/>
         </ScrollViewer>
     </Grid>

@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Tsp.Controllers;
 using Tsp.Models;
 using Tsp.ViewModels;
@@ -25,6 +26,9 @@ namespace Tsp
         private Individual _bestInd;
         private int _lastBest;
         private ProgressWindow _progressWindow;
+        private const double MapPadding = 5d;
+        private double _mapScale = 1d;
+        private Tuple<int, Individual, int> _pendingState;
 
         public MainWindow()
         {
@@ -87,10 +91,15 @@ namespace Tsp
             _geneticAlgorithmController.CityModels = cities;
             _geneticAlgorithmController.MinimalizeCoords();
 
-            var drawingCities = new DrawingCitiesController(_geneticAlgorithmController.CityModels.ToArray());
             _progressWindow.Dispatcher.Invoke(() =>
             {
                 _progressWindow.Close();
+
+                // fit the whole map into the visible area
+                _mapScale = DrawingCitiesController.FitScale(_geneticAlgorithmController.CityModels,
+                    MapScrollViewer.Viewport.Width - MapPadding, MapScrollViewer.Viewport.Height - MapPadding);
+
+                var drawingCities = new DrawingCitiesController(_geneticAlgorithmController.CityModels.ToArray(), _mapScale);
                 drawingCities.DrawPoints(MapGrid);
             });
         }
@@ -124,21 +133,39 @@ namespace Tsp
 
         private void OnAlgorithmStateHasChangedEvent(int progress, Individual bestInd, int bestGenNum)
         {
-            var drawingRoutes = new DrawingCitiesController(bestInd.CityModels);
-            Dispatcher.Invoke(() =>
+            // Called from the worker thread on every generation. A blocking Dispatcher.Invoke here flooded
+            // the UI thread and froze the window, so only the latest state is kept and the UI picks it up
+            // when idle (Background priority runs after input and rendering).
+            var previous = Interlocked.Exchange(ref _pendingState,
+                new Tuple<int, Individual, int>(progress, bestInd, bestGenNum));
+
+            if (previous == null)
+                Dispatcher.Post(ShowAlgorithmState, DispatcherPriority.Background);
+        }
+
+        private void ShowAlgorithmState()
+        {
+            var state = Interlocked.Exchange(ref _pendingState, null);
+            if (state == null)
+                return;
+
+            var progress = state.Item1;
+            var bestInd = state.Item2;
+            var bestGenNum = state.Item3;
+
+            var drawingRoutes = new DrawingCitiesController(bestInd.CityModels, _mapScale);
+
+            if (!_algorithmCancellationToken.IsCancellationRequested)
+                _viewModel.ProgressBarValue = progress;
+
+            if (bestGenNum != _lastBest)
             {
-                if (!_algorithmCancellationToken.IsCancellationRequested)
-                    _viewModel.ProgressBarValue = progress;
+                drawingRoutes.DrawRoutes(MapGrid);
+                _viewModel.BestInfo = new[] {bestInd.OverallDistance.ToString(), bestGenNum.ToString()};
+                _bestInd = bestInd;
+            }
 
-                if (bestGenNum != _lastBest)
-                {
-                    drawingRoutes.DrawRoutes(MapGrid);
-                    _viewModel.BestInfo = new[] {bestInd.OverallDistance.ToString(), bestGenNum.ToString()};
-                    _bestInd = bestInd;
-                }
-
-                _viewModel.CurrentGeneration = progress;
-            });
+            _viewModel.CurrentGeneration = progress;
         }
 
         private void ButtonStop_Click(object sender, RoutedEventArgs e)
@@ -177,7 +204,7 @@ namespace Tsp
                 if (file != null)
                 {
                     DrawingCitiesController drawingCities =
-                        new DrawingCitiesController(_bestInd.CityModels);
+                        new DrawingCitiesController(_bestInd.CityModels, _mapScale);
 
                     var bmp = drawingCities.GenerateBitmap((int)MapGrid.Bounds.Width, (int)MapGrid.Bounds.Height);
 
