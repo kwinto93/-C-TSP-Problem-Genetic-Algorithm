@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -29,6 +31,8 @@ namespace Tsp
         private const double MapPadding = 5d;
         private double _mapScale = 1d;
         private Tuple<int, Individual, int> _pendingState;
+
+		private Stopwatch _stopwatch;
 
         public MainWindow()
         {
@@ -62,11 +66,29 @@ namespace Tsp
 
         private void ClearAndSaveAll()
         {
+			if (_stopwatch != null)
+			{
+				_stopwatch.Stop();
+			}
+
             _geneticAlgorithmController = new GeneticAlgorithmController(_geneticAlgorithmController.CityModels,
                 _viewModel);
 
             var logCsvFile = new LogCsvFileSavingController(_infoBacklog);
             logCsvFile.Save();
+
+			var saveRunInfo = new SaveRunInfoController();
+			saveRunInfo.Save(
+				dataFileName: _viewModel.CurrentFileName,
+				elapsedSeconds: (long) _stopwatch.Elapsed.TotalSeconds,
+				iterationsCount: _viewModel.CurrentGeneration,
+				mutationPropability: _viewModel.MutationProbability,
+				crossingProbability: _viewModel.SelectionProbablityOfTournamentParticipation,
+				populationSize: _viewModel.PopulationSize,
+				maxGenerationsCount: _viewModel.MaxGenerationCount,
+				shortestRoute: int.Parse(_viewModel.BestInfo[0]),
+				shortestRouteGeneration: int.Parse(_viewModel.BestInfo[1])
+			);
         }
 
         private async void ButtonLoadData_Click(object sender, RoutedEventArgs e)
@@ -75,7 +97,11 @@ namespace Tsp
 
             if (result.Count > 0)
             {
-                var loadTspFile = new LoadTspFileController(result[0].TryGetLocalPath());
+				var file = result[0];
+				_viewModel.CurrentFileName = file.Name;
+
+				var filePath = file.TryGetLocalPath();
+                var loadTspFile = new LoadTspFileController(filePath);
                 loadTspFile.OnLoadingFinishedEvent += loadTspFile_OnLoadingFinishedEvent;
 
                 _progressWindow = new ProgressWindow();
@@ -107,6 +133,14 @@ namespace Tsp
         private void ButtonStart_Click(object sender, RoutedEventArgs e)
         {
             DisableAllControls();
+			if (_stopwatch == null)
+			{
+				_stopwatch = Stopwatch.StartNew();
+			}
+			else
+			{
+				_stopwatch.Restart();
+			}
 
             _infoBacklog = new List<Tuple<int, ulong, double, ulong>>(_viewModel.MaxGenerationCount);
 

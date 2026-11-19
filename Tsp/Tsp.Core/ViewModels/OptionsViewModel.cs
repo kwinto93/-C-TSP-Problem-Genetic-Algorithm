@@ -11,6 +11,14 @@ namespace Tsp.ViewModels
 {
     public class OptionsViewModel : INotifyPropertyChanged
     {
+		private string _currentFileName = "";
+
+		public string CurrentFileName
+		{
+			get { return _currentFileName; }
+			set { _currentFileName = value; OnPropertyChanged(); }
+		}
+
         private int _progressBarValue = 0;
 
         public int ProgressBarValue

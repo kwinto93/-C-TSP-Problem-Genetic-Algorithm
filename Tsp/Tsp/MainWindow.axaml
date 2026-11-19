@@ -16,6 +16,7 @@
         <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="3" HorizontalAlignment="Left" Margin="900,10,0,0" VerticalAlignment="Top" Height="719" Width="364">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top" Text="Options" Margin="5,2,5,10"></TextBlock>
+                <TextBlock DockPanel.Dock="Top" Text ="{Binding Path=CurrentFileName, Mode=OneWay}" Margin="5,2,5,10"></TextBlock>
             <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"></RowDefinition>
@@ -54,7 +55,7 @@
                         <ColumnDefinition Width="*"></ColumnDefinition>
                     </Grid.ColumnDefinitions>
 
-                    <Slider VerticalAlignment="Center" TickFrequency="0.05" IsSnapToTickEnabled="True" Minimum="0.05" Maximum="1" Value="{Binding SelectionProbablityOfTournamentParticipation, Mode=TwoWay}"></Slider>
+                    <Slider IsEnabled="{Binding ControlsEnableBools[3], Mode=OneWay}" VerticalAlignment="Center" TickFrequency="0.05" IsSnapToTickEnabled="True" Minimum="0.05" Maximum="1" Value="{Binding SelectionProbablityOfTournamentParticipation, Mode=TwoWay}"></Slider>
                     <TextBlock HorizontalAlignment="Left" Grid.Column="1" VerticalAlignment="Center" Text="{Binding SelectionProbablityOfTournamentParticipation, Mode=OneWay}"></TextBlock>
                 </Grid>
 

@@ -21,7 +21,7 @@ namespace Tsp.Controllers
         {
             if (_logSource != null)
             {
-                StreamWriter strW = new StreamWriter(DateTime.Now.ToString("yyyymmdd HHmmss") + ".csv");
+                StreamWriter strW = new StreamWriter(DateTime.Now.ToString("yyyymmdd_HHmmss") + ".csv");
                 strW.AutoFlush = true;
 
                 strW.WriteLine("Nr;Best;Avg;Worst");
