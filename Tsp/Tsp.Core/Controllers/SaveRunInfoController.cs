@@ -52,7 +52,7 @@ public class SaveRunInfoController
 			maxGenerationsCount + ";" +
 			shortestRoute + ";" +
 			shortestRouteGeneration + ";" +
-			elapsedSeconds / (double) iterationsCount);
+			(elapsedSeconds / (double) iterationsCount).ToString("F2"));
 
 		streamWriter.Close();
 	}
