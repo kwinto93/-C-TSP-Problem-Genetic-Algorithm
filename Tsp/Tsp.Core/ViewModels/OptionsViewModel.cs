@@ -75,12 +75,12 @@ namespace Tsp.ViewModels
             set { _bestInfo = value; OnPropertyChanged(); }
         }
 
-        private bool[] _controlsEnableBools = { true, true, true, true, true, true, true };
+        private bool _controlsEnabled = true;
 
-        public bool[] ControlsEnableBools
+        public bool ControlsEnabled
         {
-            get { return _controlsEnableBools; }
-            set { _controlsEnableBools = value; OnPropertyChanged(); }
+            get { return _controlsEnabled; }
+            set { _controlsEnabled = value; OnPropertyChanged(); }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

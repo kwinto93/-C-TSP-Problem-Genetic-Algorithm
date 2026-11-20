@@ -1,93 +1,168 @@
 <Window x:Class="Tsp.MainWindow"
-        xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:conv="clr-namespace:Tsp.Converters"
-        xmlns:vm="clr-namespace:Tsp.ViewModels;assembly=Tsp.Core"
-        x:DataType="vm:OptionsViewModel"
-        CanResize="False"
-        WindowState="Normal"
-        WindowStartupLocation="CenterScreen"
-        Title="Problem komiwojażera (TSP Problem) :: Mateusz Kordula :: Politechnika Wrocławska" Height="768" Width="1280">
-    <Grid>
-        <Grid.Resources>
-            <conv:BestInfoConverter x:Key="BestInfoConverter"></conv:BestInfoConverter>
-        </Grid.Resources>
-        <!-- Avalonia has no GroupBox - Border + header TextBlock instead -->
-        <Border BorderBrush="Gray" BorderThickness="1" CornerRadius="3" HorizontalAlignment="Left" Margin="900,10,0,0" VerticalAlignment="Top" Height="719" Width="364">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="Options" Margin="5,2,5,10"></TextBlock>
-                <TextBlock DockPanel.Dock="Top" Text ="{Binding Path=CurrentFileName, Mode=OneWay}" Margin="5,2,5,10"></TextBlock>
-            <Grid HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                    <RowDefinition Height="Auto"></RowDefinition>
-                </Grid.RowDefinitions>
+	xmlns="https://github.com/avaloniaui"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:conv="clr-namespace:Tsp.Converters"
+	xmlns:vm="clr-namespace:Tsp.ViewModels;assembly=Tsp.Core"
+	x:DataType="vm:OptionsViewModel"
+	CanResize="False"
+	WindowState="Normal"
+	WindowStartupLocation="CenterScreen"
+	Title="Problem komiwojażera (TSP Problem) :: Mateusz Kordula :: Politechnika Wrocławska"
+	Height="768" Width="1280">
+	<Grid>
+		<Grid.Resources>
+			<conv:BestInfoConverter x:Key="BestInfoConverter"></conv:BestInfoConverter>
+		</Grid.Resources>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="*" />
+		</Grid.RowDefinitions>
+		<Grid.ColumnDefinitions>
+			<ColumnDefinition Width="*" />
+			<ColumnDefinition Width="400" />
+		</Grid.ColumnDefinitions>
+		<DockPanel Margin="12" Grid.Row="0" Grid.Column="1">
+			<TextBlock DockPanel.Dock="Top" Text="Options" Margin="5,2,5,10"></TextBlock>
+			<TextBlock DockPanel.Dock="Top" Text="{Binding Path=CurrentFileName, Mode=OneWay}"
+				Margin="5,2,5,10"></TextBlock>
+			<Grid HorizontalAlignment="Stretch"
+				VerticalAlignment="Stretch"
+				ColumnSpacing="8"
+				RowSpacing="4">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+					<RowDefinition Height="Auto"></RowDefinition>
+				</Grid.RowDefinitions>
 
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                    <ColumnDefinition Width="*"></ColumnDefinition>
-                </Grid.ColumnDefinitions>
+				<Grid.ColumnDefinitions>
+					<ColumnDefinition Width="*"></ColumnDefinition>
+					<ColumnDefinition Width="*"></ColumnDefinition>
+				</Grid.ColumnDefinitions>
 
-                <Button IsEnabled="{Binding ControlsEnableBools[0], Mode=TwoWay}" Margin="2,2,2,0" Content="Load TSP data" Click="ButtonLoadData_Click" Height="21" VerticalAlignment="Top" />
-                <Button IsEnabled="{Binding ControlsEnableBools[1], Mode=OneWay}" Margin="2,2,2,0" Grid.Row="0" Grid.Column="1" Content="Export to png" Height="21" VerticalAlignment="Top" Click="ButtonSaveBMP_Click"/>
+				<Button IsEnabled="{Binding ControlsEnabled, Mode=TwoWay}"
+					Margin="2,2,2,0"
+					Content="Load TSP data"
+					Click="ButtonLoadData_Click"
+					Height="21"
+					VerticalAlignment="Top" />
+				<Button IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
+					Margin="2,2,2,0"
+					Grid.Row="0"
+					Grid.Column="1"
+					Content="Export to png"
+					Height="21"
+					VerticalAlignment="Top"
+					Click="ButtonSaveBMP_Click" />
 
-                <Label HorizontalAlignment="Left" Content="Mutation probability: " Grid.Row="1" Grid.Column="0"></Label>
-                <Grid Grid.Row="1" Grid.Column="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="5*"></ColumnDefinition>
-                        <ColumnDefinition Width="*"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
-                    <Slider IsEnabled="{Binding ControlsEnableBools[2], Mode=OneWay}" Minimum="0" Maximum="1" TickFrequency="0.01" IsSnapToTickEnabled="True" Value="{Binding Path=MutationProbability, Mode=TwoWay}" VerticalAlignment="Center" Grid.Column="0"></Slider>
-                    <TextBlock VerticalAlignment="Center" Grid.Column="1" Text ="{Binding Path=MutationProbability, Mode=OneWay}"></TextBlock>
-                </Grid>
+				<Label HorizontalAlignment="Left" Content="Mutation probability: " Grid.Row="1"
+					Grid.Column="0"></Label>
+				<Grid Grid.Row="1" Grid.Column="1">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="5*"></ColumnDefinition>
+						<ColumnDefinition Width="*"></ColumnDefinition>
+					</Grid.ColumnDefinitions>
+					<Slider IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
+						Minimum="0"
+						Maximum="1"
+						TickFrequency="0.01"
+						IsSnapToTickEnabled="True"
+						Value="{Binding Path=MutationProbability, Mode=TwoWay}"
+						VerticalAlignment="Center"
+						Grid.Column="0"></Slider>
+					<TextBlock VerticalAlignment="Center" Grid.Column="1"
+						Text="{Binding Path=MutationProbability, Mode=OneWay}"></TextBlock>
+				</Grid>
 
-                <TextBlock Margin="5" HorizontalAlignment="Left" Grid.Row="2" Grid.Column="0" Text="Crossing probability: " TextWrapping="WrapWithOverflow"></TextBlock>
-                <Grid Grid.Row="2" Grid.Column="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="5*"></ColumnDefinition>
-                        <ColumnDefinition Width="*"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
+				<Label Grid.Row="2" Grid.Column="0">
+					<TextBlock HorizontalAlignment="Left" Text="Crossing probability: "
+						TextWrapping="WrapWithOverflow"></TextBlock>
+				</Label>
+				<Grid Grid.Row="2" Grid.Column="1">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="5*"></ColumnDefinition>
+						<ColumnDefinition Width="*"></ColumnDefinition>
+					</Grid.ColumnDefinitions>
 
-                    <Slider IsEnabled="{Binding ControlsEnableBools[3], Mode=OneWay}" VerticalAlignment="Center" TickFrequency="0.05" IsSnapToTickEnabled="True" Minimum="0.05" Maximum="1" Value="{Binding SelectionProbablityOfTournamentParticipation, Mode=TwoWay}"></Slider>
-                    <TextBlock HorizontalAlignment="Left" Grid.Column="1" VerticalAlignment="Center" Text="{Binding SelectionProbablityOfTournamentParticipation, Mode=OneWay}"></TextBlock>
-                </Grid>
+					<Slider IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
+						VerticalAlignment="Center"
+						TickFrequency="0.05"
+						IsSnapToTickEnabled="True"
+						Minimum="0.05" Maximum="1"
+						Value="{Binding SelectionProbablityOfTournamentParticipation, Mode=TwoWay}"></Slider>
+					<TextBlock HorizontalAlignment="Left"
+						Grid.Column="1"
+						VerticalAlignment="Center"
+						Text="{Binding SelectionProbablityOfTournamentParticipation, Mode=OneWay}"></TextBlock>
+				</Grid>
 
-                <Label Content="Population size: " Grid.Column="0" Grid.Row="3"></Label>
-                <TextBox IsEnabled="{Binding ControlsEnableBools[5], Mode=OneWay}" VerticalAlignment="Center" Text="{Binding PopulationSize, Mode=TwoWay}" Grid.Column="1" Grid.Row="3"></TextBox>
+				<Label Content="Population size: "
+					Grid.Column="0"
+					Grid.Row="3"></Label>
+				<TextBox IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
+					VerticalAlignment="Center"
+					Text="{Binding PopulationSize, Mode=TwoWay}"
+					Grid.Column="1"
+					Grid.Row="3"></TextBox>
 
-                <Label Content="Max. generations count: " Grid.Column="0" Grid.Row="4"></Label>
-                <TextBox IsEnabled="{Binding ControlsEnableBools[6], Mode=OneWay}" VerticalAlignment="Center" Text="{Binding MaxGenerationCount, Mode=TwoWay}" Grid.Column="1" Grid.Row="4"></TextBox>
+				<Label Content="Max. generations count: " Grid.Column="0" Grid.Row="4"></Label>
+				<TextBox IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
+					VerticalAlignment="Center"
+					Text="{Binding MaxGenerationCount, Mode=TwoWay}"
+					Grid.Column="1"
+					Grid.Row="4"></TextBox>
 
-                <Label Content="Current generation number: " Grid.Column="0" Grid.Row="5"></Label>
-                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding CurrentGeneration, Mode=OneWay}" Grid.Column="1" Grid.Row="5"></TextBlock>
+				<Label Content="Current generation number: " Grid.Column="0" Grid.Row="5"></Label>
+				<TextBlock HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Text="{Binding CurrentGeneration, Mode=OneWay}"
+					Grid.Column="1"
+					Grid.Row="5"></TextBlock>
 
-                <TextBlock Text="The shortest route (number of generation): " Grid.Column="0" Grid.Row="6" TextWrapping="Wrap" Margin="5,0,0,0"></TextBlock>
-                <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" Text="{Binding BestInfo, Mode=OneWay, Converter={StaticResource BestInfoConverter}}" Grid.Column="1" Grid.Row="6"></TextBlock>
+				<Label Grid.Column="0" Grid.Row="6">
+					<TextBlock Text="The shortest route (number of generation): "
+						TextWrapping="Wrap"></TextBlock>
+				</Label>
+				<TextBlock HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					Text="{Binding BestInfo, Mode=OneWay, Converter={StaticResource BestInfoConverter}}"
+					Grid.Column="1"
+					Grid.Row="6"></TextBlock>
 
-                <Grid Grid.Row="7" Grid.Column="0" Margin="2">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"></ColumnDefinition>
-                        <ColumnDefinition Width="*"></ColumnDefinition>
-                    </Grid.ColumnDefinitions>
+				<Grid Grid.Row="7" Grid.Column="0">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="*"></ColumnDefinition>
+						<ColumnDefinition Width="*"></ColumnDefinition>
+					</Grid.ColumnDefinitions>
 
-                    <Button Content="GA" Margin="0,0,2,0" Click="ButtonStart_Click"></Button>
-                    <Button Content="Hill Climbing" Margin="2,0,0,0" Grid.Column="1" Click="ButtonHillStart_Click"></Button>
-                </Grid>
-                <Button Content="Stop" Grid.Row="7" Grid.Column="1" Margin="2" Click="ButtonStop_Click"></Button>
+					<Button IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
+						Content="GA"
+						Margin="0,0,2,0"
+						Click="ButtonStart_Click" />
+					<Button IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
+						Content="Hill Climbing"
+						Grid.Column="1"
+						Click="ButtonHillStart_Click" />
+				</Grid>
+				<Button Content="Stop"
+					Grid.Row="7"
+					Grid.Column="1"
+					Margin="2"
+					Click="ButtonStop_Click" />
 
-                <ProgressBar Value="{Binding ProgressBarValue, Mode=OneWay}" Grid.Column="0" Grid.Row="8" Grid.ColumnSpan="2" Height="25" Margin="2" Maximum="{Binding MaxGenerationCount, Mode=OneWay}"></ProgressBar>
-            </Grid>
-            </DockPanel>
-        </Border>
-        <ScrollViewer x:Name="MapScrollViewer" HorizontalScrollBarVisibility="Visible" HorizontalAlignment="Left" Height="719" Margin="10,10,0,0" VerticalAlignment="Top" Width="885">
-            <Grid x:Name="MapGrid"/>
-        </ScrollViewer>
-    </Grid>
+				<ProgressBar Value="{Binding ProgressBarValue, Mode=OneWay}"
+					Grid.Column="0"
+					Grid.Row="8"
+					Grid.ColumnSpan="2"
+					Height="25"
+					Maximum="{Binding MaxGenerationCount, Mode=OneWay}" />
+			</Grid>
+		</DockPanel>
+		<Grid Grid.Row="0" Grid.Column="0" x:Name="MapGrid" />
+	</Grid>
 </Window>
