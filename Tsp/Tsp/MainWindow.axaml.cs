@@ -113,7 +113,7 @@ namespace Tsp
 
 				// fit the whole map into the visible area
 				_mapScale = DrawingCitiesController.FitScale(_geneticAlgorithmController.CityModels,
-					MapGrid.Width - MapPadding, MapGrid.Height - MapPadding);
+					MapGrid.Bounds.Width - MapPadding, MapGrid.Bounds.Height - MapPadding);
 
 				var drawingCities = new DrawingCitiesController(_geneticAlgorithmController.CityModels.ToArray(), _mapScale);
 				drawingCities.DrawPoints(MapGrid);
