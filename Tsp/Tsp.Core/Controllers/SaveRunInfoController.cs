@@ -42,7 +42,7 @@ public class SaveRunInfoController
 		}
 
 		streamWriter.WriteLine(
-			DateTime.Now.ToString("yyyymmdd_HHmmss") + ";" +
+			DateTime.Now.ToString("yyyyMMdd_HHmmss") + ";" +
 			dataFileName + ";" +
 			elapsedSeconds + ";" +
 			iterationsCount + ";" +
@@ -52,7 +52,7 @@ public class SaveRunInfoController
 			maxGenerationsCount + ";" +
 			shortestRoute + ";" +
 			shortestRouteGeneration + ";" +
-			(elapsedSeconds / (double) iterationsCount).ToString("F2"));
+			(elapsedSeconds / (double)iterationsCount).ToString("F2"));
 
 		streamWriter.Close();
 	}
