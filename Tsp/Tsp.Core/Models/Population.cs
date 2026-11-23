@@ -6,48 +6,52 @@ using System.Threading.Tasks;
 
 namespace Tsp.Models
 {
-    public class Population
-    {
-        private List<Individual> _individuals;
+	public class Population
+	{
+		private List<Individual> _individuals;
 
-        public List<Individual> Individuals
-        {
-            get { return _individuals; }
-            set { _individuals = value; }
-        }
+		public Population(List<Individual> individuals)
+		{
+			_individuals = individuals;
+		}
 
-        /// <summary>
-        /// Returns best fitness value (minimal value of fitness function) and it owner
-        /// </summary>
-        /// <returns>Item1 - Best fitness value
-        /// Item2 - Best fitness individual</returns>
-        public Tuple<ulong, Individual, double, ulong> GetBestFitness()
-        {
-            Individual ind = Individuals[0];
-            ind.CalculateOverallDistance();
+		public Individual[] GetIndividualsCopy()
+		{
+			return _individuals.ToArray();
+		}
 
-            ulong minFitness = ind.OverallDistance;
-            ulong averageFitness = 0;
-            ulong maxFitness = 0;
-            double count = 0;
+		/// <summary>
+		/// Returns best fitness value (minimal value of fitness function) and it owner
+		/// </summary>
+		/// <returns>Item1 - Best fitness value
+		/// Item2 - Best fitness individual</returns>
+		public Tuple<ulong, Individual, double, ulong> GetBestFitness()
+		{
+			Individual ind = _individuals[0];
+			ind.CalculateOverallDistance();
 
-            foreach (var individual in Individuals)
-            {
-                individual.CalculateOverallDistance();
+			ulong minFitness = ind.OverallDistance;
+			ulong averageFitness = 0;
+			ulong maxFitness = 0;
+			double count = 0;
 
-                if (individual.OverallDistance < minFitness)
-                {
-                    minFitness = individual.OverallDistance;
-                    ind = individual;
-                }
-                if (individual.OverallDistance > maxFitness)
-                    maxFitness = individual.OverallDistance;
+			foreach (var individual in _individuals)
+			{
+				individual.CalculateOverallDistance();
 
-                averageFitness += individual.OverallDistance;
-                count++;
-            }
+				if (individual.OverallDistance < minFitness)
+				{
+					minFitness = individual.OverallDistance;
+					ind = individual;
+				}
+				if (individual.OverallDistance > maxFitness)
+					maxFitness = individual.OverallDistance;
 
-            return new Tuple<ulong, Individual, double, ulong>(minFitness, ind, (averageFitness / count), maxFitness);
-        }
-    }
+				averageFitness += individual.OverallDistance;
+				count++;
+			}
+
+			return new Tuple<ulong, Individual, double, ulong>(minFitness, ind, (averageFitness / count), maxFitness);
+		}
+	}
 }

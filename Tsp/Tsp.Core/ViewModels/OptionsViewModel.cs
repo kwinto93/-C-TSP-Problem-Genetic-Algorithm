@@ -9,8 +9,8 @@ using System.Threading.Tasks;
 
 namespace Tsp.ViewModels
 {
-    public class OptionsViewModel : INotifyPropertyChanged
-    {
+	public class OptionsViewModel : INotifyPropertyChanged
+	{
 		private string _currentFileName = "";
 
 		public string CurrentFileName
@@ -19,76 +19,76 @@ namespace Tsp.ViewModels
 			set { _currentFileName = value; OnPropertyChanged(); }
 		}
 
-        private int _progressBarValue = 0;
+		private int _progressBarValue = 0;
 
-        public int ProgressBarValue
-        {
-            get { return _progressBarValue; }
-            set { _progressBarValue = value; OnPropertyChanged(); }
-        }
+		public int ProgressBarValue
+		{
+			get { return _progressBarValue; }
+			set { _progressBarValue = value; OnPropertyChanged(); }
+		}
 
-        private double _mutationProbability = 0.01d;
+		private double _mutationProbability = 0.10d;
 
-        public double MutationProbability
-        {
-            get { return _mutationProbability; }
-            set { _mutationProbability = value; OnPropertyChanged(); }
-        }
+		public double MutationProbability
+		{
+			get { return _mutationProbability; }
+			set { _mutationProbability = value; OnPropertyChanged(); }
+		}
 
-        private double _selectionProbablityOfTournamentParticipation = 0.30d;
+		private double _selectionProbablityOfTournamentParticipation = 0.80d;
 
-        public double SelectionProbablityOfTournamentParticipation
-        {
-            get { return _selectionProbablityOfTournamentParticipation; }
-            set { _selectionProbablityOfTournamentParticipation = value; OnPropertyChanged(); }
-        }
+		public double SelectionProbablityOfTournamentParticipation
+		{
+			get { return _selectionProbablityOfTournamentParticipation; }
+			set { _selectionProbablityOfTournamentParticipation = value; OnPropertyChanged(); }
+		}
 
-        private int _populationSize = 1000;
-        public int PopulationSize
-        {
+		private int _populationSize = 1000;
+		public int PopulationSize
+		{
 
-            get { return _populationSize; }
-            set { _populationSize = value; OnPropertyChanged(); }
-        }
+			get { return _populationSize; }
+			set { _populationSize = value; OnPropertyChanged(); }
+		}
 
-        private int _maxGenerationCount = 1000;
+		private int _maxGenerationCount = 1000;
 
-        public int MaxGenerationCount
-        {
-            get { return _maxGenerationCount; }
-            set { _maxGenerationCount = value; OnPropertyChanged();}
-        }
+		public int MaxGenerationCount
+		{
+			get { return _maxGenerationCount; }
+			set { _maxGenerationCount = value; OnPropertyChanged(); }
+		}
 
-        private int _currentGeneration = 0;
+		private int _currentGeneration = 0;
 
-        public int CurrentGeneration
-        {
-            get { return _currentGeneration; }
-            set { _currentGeneration = value; OnPropertyChanged(); }
-        }
+		public int CurrentGeneration
+		{
+			get { return _currentGeneration; }
+			set { _currentGeneration = value; OnPropertyChanged(); }
+		}
 
-        private string[] _bestInfo = new string[]{"0","0"};
+		private string[] _bestInfo = new string[] { "0", "0" };
 
-        public string[] BestInfo
-        {
-            get { return _bestInfo; }
-            set { _bestInfo = value; OnPropertyChanged(); }
-        }
+		public string[] BestInfo
+		{
+			get { return _bestInfo; }
+			set { _bestInfo = value; OnPropertyChanged(); }
+		}
 
-        private bool _controlsEnabled = true;
+		private bool _controlsEnabled = true;
 
-        public bool ControlsEnabled
-        {
-            get { return _controlsEnabled; }
-            set { _controlsEnabled = value; OnPropertyChanged(); }
-        }
+		public bool ControlsEnabled
+		{
+			get { return _controlsEnabled; }
+			set { _controlsEnabled = value; OnPropertyChanged(); }
+		}
 
-        public event PropertyChangedEventHandler PropertyChanged;
+		public event PropertyChangedEventHandler PropertyChanged;
 
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
-        {
-            var handler = PropertyChanged;
-            if (handler != null) handler(this, new PropertyChangedEventArgs(propertyName));
-        }
-    }
+		protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+		{
+			var handler = PropertyChanged;
+			if (handler != null) handler(this, new PropertyChangedEventArgs(propertyName));
+		}
+	}
 }

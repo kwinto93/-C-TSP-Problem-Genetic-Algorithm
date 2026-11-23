@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.VisualBasic;
 using Tsp.Comparers;
 using Tsp.Models;
 using Tsp.ViewModels;
@@ -90,69 +92,23 @@ namespace Tsp.Controllers
 			return ind;
 		}
 
-		private Individual CrossIndividuals(Individual parent1, Individual parent2)
-		{
-			Individual ind = new Individual();
-			var cities = new CityModel[parent1.CityModels.Length];
-			var cities1 = parent1.CityModels;
-			var cities2 = parent2.CityModels;
-
-			int sliceOffset = 2;
-			int slicePos = _randomGenerator.Next(sliceOffset, cities.Length - 1 - sliceOffset);
-			for (int i = slicePos; i < cities.Length; i++)
-			{
-				cities[i] = cities1[i];
-			}
-
-			int pos = 0;
-			for (int i = 0; i < cities.Length && pos < slicePos; i++)
-			{
-				bool conflict = false;
-				for (int j = slicePos; j < cities1.Length; j++)
-				{
-					if (cities2[i].CityNumber == cities1[j].CityNumber)
-					{
-						conflict = true;
-						break;
-					}
-				}
-
-				if (!conflict)
-				{
-					cities[pos] = cities2[i];
-					pos++;
-				}
-			}
-
-			ind.CityModels = cities;
-			return ind;
-		}
-
-		private void MutateIndividual(Individual ind)
-		{
-			int pos1 = _randomGenerator.Next(ind.CityModels.Length - 1);
-			int pos2;
-			while ((pos2 = _randomGenerator.Next(ind.CityModels.Length - 1)) == pos1) ;
-
-			ShuffleCities(ind.CityModels, pos1, pos2);
-		}
-
 		private void PrintAndStoreEvaluateInfo(Tuple<ulong, Individual, double, ulong> info)
 		{
-			//Console.WriteLine("Generation #{0}, current best fitness: {1}, average: {2}, worst: {3}", _currentGenerationNum, info.Item1, info.Item3, info.Item4);
+			// Console.WriteLine("Generation #{0}, current best fitness: {1}, average: {2}, worst: {3}", _currentGenerationNum, info.Item1, info.Item3, info.Item4);
 			if (OnLogChangedEvent != null)
 				OnLogChangedEvent(new Tuple<int, ulong, double, ulong>(_currentGenerationNum, info.Item1, info.Item3, info.Item4));
 		}
 
-		private void InitPopulation(out Population pop)
+		private Population InitPopulation()
 		{
-			pop = new Population();
-			pop.Individuals = new List<Individual>(_optionsViewModel.PopulationSize);
+			var workerList = new List<Individual>(_optionsViewModel.PopulationSize);
 
 			for (int i = 0; i < _optionsViewModel.PopulationSize; i++)
 			{
-				pop.Individuals.Add(GenerateIndividualWithGenesRandomOrder());
+				workerList.Add(GenerateIndividualWithGenesRandomOrder());
 			}
+
+			return new Population(workerList);
 		}
 
 		private Tuple<ulong, Individual, double, ulong> EvaluatePopAndSetBest(Population pop)
@@ -173,76 +129,172 @@ namespace Tsp.Controllers
 			return best;
 		}
 
-		private Tuple<Individual, int> SelectTournamentWinner(Individual[] individuals, int numberOfTournamentIndividuals)
+		private Individual[] Select(Individual[] individuals)
 		{
-			Individual winner = null;
-			int loserId = -1;
+			var workerList = new List<Individual>();
 
-			for (int i = 0; i < numberOfTournamentIndividuals; i++)
-			{
-				int pos = _randomGenerator.Next(individuals.Length - 1);
-				Individual tmp = individuals[pos];
-
-				if (winner == null)
-				{
-					winner = tmp;
-					loserId = pos;
-				}
-				else if (tmp.OverallDistance < winner.OverallDistance)
-					winner = tmp;
-				else if (tmp.OverallDistance >= individuals[loserId].OverallDistance)
-					loserId = pos;
-			}
-
-			return new Tuple<Individual, int>(winner, loserId);
-		}
-
-		private void CrossoverPop(Population pop)
-		{
-			Individual[] individualsToCrossing = pop.Individuals.ToArray();
-
-			// crossover best N
-			int crossCount = 0;
-			while (crossCount < _optionsViewModel.PopulationSize - 1)
+			// pick random individuals
+			foreach (Individual individual in individuals)
 			{
 				if (_randomGenerator.Next(100) < _optionsViewModel.SelectionProbablityOfTournamentParticipation * 100d)
 				{
-					var tournament1 = SelectTournamentWinner(individualsToCrossing, 2);
-					var tournament2 = SelectTournamentWinner(individualsToCrossing, 2);
-
-					pop.Individuals[tournament1.Item2] = (CrossIndividuals(
-						tournament1.Item1,
-						tournament2.Item1
-						)
-						);
-
-					pop.Individuals[tournament2.Item2] = (CrossIndividuals(
-						tournament2.Item1,
-						tournament1.Item1
-						)
-						);
+					workerList.Add(individual);
 				}
-
-				crossCount += 2;
 			}
+
+			return workerList.ToArray();
 		}
 
-		private void MutatePop(Population pop)
+		private Individual[] Crossover(Individual[] parents)
 		{
-			foreach (var individual in pop.Individuals)
+			var random = new Random();
+			var parentsStack = new Stack<Individual>(parents);
+			var numberOfCities = _cityModels.Count();
+			var offsprings = new List<Individual>();
+
+			// if no more 2 parents left - end
+			while (parentsStack.Count >= 2)
 			{
-				int random = _randomGenerator.Next(100);
-				if (random < _optionsViewModel.MutationProbability * 100d)
+				var workerList = new List<CityModel>();
+				var parentOne = parentsStack.Pop();
+				var parentTwo = parentsStack.Pop();
+
+				// choose random starting city ID (number)
+				var startCity = _cityModels[(int)random.NextInt64(numberOfCities - 1)];
+
+				static bool CityEquality(CityModel a, CityModel b) => a.CityNumber == b.CityNumber;
+
+				// locate starting city in parent 1 (array index)
+				var startIdOne = Array.FindIndex(parentOne.CityModels, x => CityEquality(x, startCity));
+				var parentOneAligned = parentOne.CityModels.Take(startIdOne..numberOfCities).Concat(parentOne.CityModels.Take(0..startIdOne)).ToArray();
+
+				// locate starting city in parent 2 (array index)
+				var startIdTwo = Array.FindIndex(parentTwo.CityModels, x => CityEquality(x, startCity));
+				var parentTwoAligned = parentTwo.CityModels.Take(startIdTwo..numberOfCities).Concat(parentTwo.CityModels.Take(0..startIdTwo)).ToArray();
+
+				// iterate through parent 1 from starting city
+				var citiesVisitedIds = new HashSet<int>(numberOfCities);
+				foreach (CityModel cityOne in parentOneAligned)
 				{
-					MutateIndividual(individual);
+					// if we used all cities, we are done
+					if (citiesVisitedIds.Count() == numberOfCities)
+					{
+						break;
+					}
+
+					// if not added yet, take from parent one
+					if (!citiesVisitedIds.Contains(cityOne.CityNumber))
+					{
+						workerList.Add(cityOne);
+						citiesVisitedIds.Add(cityOne.CityNumber);
+					}
+
+					foreach (CityModel cityTwo in parentTwoAligned.ToArray())
+					{
+						// if not added yet, take from parent two
+						if (!citiesVisitedIds.Contains(cityTwo.CityNumber))
+						{
+							workerList.Add(cityTwo);
+							citiesVisitedIds.Add(cityTwo.CityNumber);
+
+							// don't search for next, let's bring from the first parent
+							break;
+						}
+					}
+				}
+
+				if (workerList.Count() != numberOfCities)
+				{
+					throw new Exception($"New individual has wrong number of cities expected: {numberOfCities}, actual: {workerList.Count()}");
+				}
+				else
+				{
+					offsprings.Add(new Individual() { CityModels = workerList.ToArray() });
 				}
 			}
+
+			return offsprings.ToArray();
+		}
+
+		private Individual[] Mutate(Individual[] individuals)
+		{
+			const int segmentSize = 4;
+			int numberOfCities = _cityModels.Count();
+			var random = new Random();
+			var workerList = new List<Individual>();
+
+			if (numberOfCities < segmentSize)
+			{
+				throw new Exception($"Not enough cities for mutation, at least {segmentSize} required");
+			}
+
+			foreach (Individual individual in individuals)
+			{
+				if (_randomGenerator.NextInt64(100) < _optionsViewModel.MutationProbability * 100d)
+				{
+					// shuffle segment of N cities
+					var shufflePoint = random.NextInt64(numberOfCities - segmentSize);
+
+					for (int i = 0; i < segmentSize; i++)
+					{
+						var sourcePos = shufflePoint + i;
+						var targetPos = shufflePoint + random.NextInt64(segmentSize);
+
+						var sourceCity = individual.CityModels[sourcePos];
+						var targetCity = individual.CityModels[targetPos];
+
+						var mutant = new Individual() { CityModels = individual.CityModels };
+						mutant.CityModels[targetPos] = sourceCity;
+						mutant.CityModels[sourcePos] = targetCity;
+
+						workerList.Add(mutant);
+					}
+				}
+			}
+
+			return workerList.ToArray();
+		}
+
+		private Population Replace(Individual[] currentPopulation, Individual[] offsprings, Individual[] mutants)
+		{
+			Comparison<Individual> comparer = (ind1, ind2) => ind1.CalculateOverallDistance().CompareTo(ind2.CalculateOverallDistance());
+
+			// evaluate and sort parents
+			currentPopulation.Sort(comparer);
+
+			// evaluate and sort offsprings
+			offsprings.Sort(comparer);
+
+			// evaluate and sort mutants
+			mutants.Sort(comparer);
+
+			// half for offsprings, quater for mutants, quater for best current
+			var populationSize = _optionsViewModel.PopulationSize;
+			var halfPoint = populationSize / 2;
+			var quaterPoint = populationSize / 4;
+
+			var finalPopulation = offsprings.Take(0..halfPoint)
+			.Concat(mutants.Take(0..quaterPoint))
+			.Concat(currentPopulation.Take(0..quaterPoint));
+
+			// if because of rounding we are above or below, fill with parents/truncate
+			var finalPopulationSize = finalPopulation.Count();
+			if (finalPopulationSize > populationSize)
+			{
+				finalPopulation = finalPopulation.Take(0..(populationSize - 1));
+			}
+			else if (finalPopulationSize < populationSize)
+			{
+				var missingCount = populationSize - finalPopulationSize;
+				finalPopulation = finalPopulation.Concat(currentPopulation.Take(quaterPoint..(quaterPoint + missingCount)));
+			}
+
+			return new Population(finalPopulation.ToList());
 		}
 
 		public void DoAlgorithm(CancellationToken token)
 		{
-			Population pop;
-			InitPopulation(out pop);
+			Population pop = InitPopulation();
 
 			var evaluate = EvaluatePopAndSetBest(pop);
 			PrintAndStoreEvaluateInfo(evaluate);
@@ -251,8 +303,12 @@ namespace Tsp.Controllers
 
 			while (_optionsViewModel.MaxGenerationCount > _currentGenerationNum)
 			{
-				CrossoverPop(pop);
-				MutatePop(pop);
+				var currentPopulation = pop.GetIndividualsCopy();
+				var parents = Select(currentPopulation);
+				var offsprings = Crossover(parents);
+				var mutants = Mutate(offsprings);
+
+				pop = Replace(currentPopulation, offsprings, mutants);
 
 				evaluate = EvaluatePopAndSetBest(pop);
 				PrintAndStoreEvaluateInfo(evaluate);
