@@ -28,26 +28,26 @@ namespace Tsp.Models
 		public Tuple<ulong, Individual, double, ulong> GetBestFitness()
 		{
 			Individual ind = _individuals[0];
-			ind.CalculateOverallDistance();
+			ind.CalculateFitness();
 
-			ulong minFitness = ind.OverallDistance;
+			ulong minFitness = ind.Fitness;
 			ulong averageFitness = 0;
 			ulong maxFitness = 0;
 			double count = 0;
 
 			foreach (var individual in _individuals)
 			{
-				individual.CalculateOverallDistance();
+				individual.CalculateFitness();
 
-				if (individual.OverallDistance < minFitness)
+				if (individual.Fitness < minFitness)
 				{
-					minFitness = individual.OverallDistance;
+					minFitness = individual.Fitness;
 					ind = individual;
 				}
-				if (individual.OverallDistance > maxFitness)
-					maxFitness = individual.OverallDistance;
+				if (individual.Fitness > maxFitness)
+					maxFitness = individual.Fitness;
 
-				averageFitness += individual.OverallDistance;
+				averageFitness += individual.Fitness;
 				count++;
 			}
 

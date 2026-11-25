@@ -117,7 +117,7 @@ namespace Tsp.Controllers
 		{
 			var best = pop.GetBestFitness();
 
-			if (_bestIndividual != null && best.Item2.OverallDistance < _bestIndividual.OverallDistance)
+			if (_bestIndividual != null && best.Item2.Fitness < _bestIndividual.Fitness)
 			{
 				_bestGenerationNumber = _currentGenerationNum;
 				_bestIndividual = best.Item2;
@@ -285,7 +285,7 @@ namespace Tsp.Controllers
 
 		private Population Replace(Individual[] currentPopulation, Individual[] offsprings, Individual[] mutants)
 		{
-			Comparison<Individual> comparer = (ind1, ind2) => ind1.CalculateOverallDistance().CompareTo(ind2.CalculateOverallDistance());
+			Comparison<Individual> comparer = (ind1, ind2) => ind1.CalculateFitness().CompareTo(ind2.CalculateFitness());
 
 			// evaluate and sort parents
 			currentPopulation.Sort(comparer);
