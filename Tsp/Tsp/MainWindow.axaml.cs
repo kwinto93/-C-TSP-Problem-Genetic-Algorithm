@@ -77,7 +77,8 @@ namespace Tsp
 				populationSize: _viewModel.PopulationSize,
 				maxGenerationsCount: _viewModel.MaxGenerationCount,
 				shortestRoute: int.Parse(_viewModel.BestInfo[0]),
-				shortestRouteGeneration: int.Parse(_viewModel.BestInfo[1])
+				shortestRouteGeneration: int.Parse(_viewModel.BestInfo[1]),
+				shuffleChunkSize: _viewModel.ShuffleChunkSize
 			);
 		}
 
@@ -98,7 +99,7 @@ namespace Tsp
 				_progressWindow.ListenChangesFrom(loadTspFile);
 				_progressWindow.Show(this);
 
-				Task.Run(() => loadTspFile.GetCities());
+				await Task.Run(() => loadTspFile.GetCities());
 			}
 		}
 
@@ -106,6 +107,7 @@ namespace Tsp
 		{
 			_geneticAlgorithmController.CityModels = cities;
 			_geneticAlgorithmController.MinimalizeCoords();
+			_viewModel.NumberOfCities = cities.Count();
 
 			_progressWindow.Dispatcher.Invoke(() =>
 			{

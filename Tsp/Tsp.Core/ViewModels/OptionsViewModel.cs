@@ -19,6 +19,14 @@ namespace Tsp.ViewModels
 			set { _currentFileName = value; OnPropertyChanged(); }
 		}
 
+		private int _numberOfCities = 0;
+
+		public int NumberOfCities
+		{
+			get { return _numberOfCities; }
+			set { _numberOfCities = value; OnPropertyChanged(); }
+		}
+
 		private int _progressBarValue = 0;
 
 		public int ProgressBarValue
@@ -27,12 +35,20 @@ namespace Tsp.ViewModels
 			set { _progressBarValue = value; OnPropertyChanged(); }
 		}
 
-		private double _mutationProbability = 0.10d;
+		private double _mutationProbability = 1.0d;
 
 		public double MutationProbability
 		{
 			get { return _mutationProbability; }
 			set { _mutationProbability = value; OnPropertyChanged(); }
+		}
+
+		private int _shuffleChunkSize = 4;
+
+		public int ShuffleChunkSize
+		{
+			get { return _shuffleChunkSize; }
+			set { _shuffleChunkSize = value; OnPropertyChanged(); }
 		}
 
 		private double _selectionProbablityOfTournamentParticipation = 0.80d;
@@ -43,7 +59,7 @@ namespace Tsp.ViewModels
 			set { _selectionProbablityOfTournamentParticipation = value; OnPropertyChanged(); }
 		}
 
-		private int _populationSize = 1000;
+		private int _populationSize = 200;
 		public int PopulationSize
 		{
 

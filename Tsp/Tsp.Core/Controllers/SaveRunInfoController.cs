@@ -14,7 +14,8 @@ public class SaveRunInfoController
 		int populationSize,
 		int maxGenerationsCount,
 		int shortestRoute,
-		int shortestRouteGeneration
+		int shortestRouteGeneration,
+		int shuffleChunkSize
 	)
 	{
 		var path = "log.csv";
@@ -38,7 +39,8 @@ public class SaveRunInfoController
 				"max_generations" + ";" +
 				"shortest_route" + ";" +
 				"shortest_route_generation_num" + ";" +
-				"average_generation_seconds");
+				"average_generation_seconds" + ";" +
+				"shuffle_chunk_size");
 		}
 
 		streamWriter.WriteLine(
@@ -52,7 +54,9 @@ public class SaveRunInfoController
 			maxGenerationsCount + ";" +
 			shortestRoute + ";" +
 			shortestRouteGeneration + ";" +
-			(elapsedSeconds / (double)iterationsCount).ToString("F2"));
+			(elapsedSeconds / (double)iterationsCount).ToString("F2") + ";" +
+			shuffleChunkSize
+			);
 
 		streamWriter.Close();
 	}

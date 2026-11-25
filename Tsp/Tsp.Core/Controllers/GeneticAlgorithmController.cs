@@ -219,7 +219,7 @@ namespace Tsp.Controllers
 
 		private Individual[] Mutate(Individual[] individuals)
 		{
-			const int segmentSize = 4;
+			int segmentSize = _optionsViewModel.ShuffleChunkSize;
 			int numberOfCities = _cityModels.Count();
 			var random = new Random();
 			var workerList = new List<Individual>();
