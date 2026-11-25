@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
 using System.Diagnostics;
@@ -217,6 +218,19 @@ namespace Tsp.Controllers
 			return offsprings.ToArray();
 		}
 
+		private Individual[] CrossoverAsync(Individual[] individuals)
+		{
+			var workerList = new ConcurrentBag<Individual[]>();
+			var chunkSize = individuals.Count() / Environment.ProcessorCount;
+			Parallel.ForEach(Partitioner.Create(0, individuals.Length, chunkSize),
+			chunk =>
+			{
+				workerList.Add(Crossover(individuals.Take(chunk.Item1..chunk.Item2).ToArray()));
+			});
+
+			return workerList.Aggregate(new Individual[0], (acc, item) => acc.Concat(item).ToArray());
+		}
+
 		private Individual[] Mutate(Individual[] individuals)
 		{
 			int segmentSize = _optionsViewModel.ShuffleChunkSize;
@@ -254,6 +268,19 @@ namespace Tsp.Controllers
 			}
 
 			return workerList.ToArray();
+		}
+
+		private Individual[] MutateAsync(Individual[] individuals)
+		{
+			var workerList = new ConcurrentBag<Individual[]>();
+			var chunkSize = individuals.Count() / Environment.ProcessorCount;
+			Parallel.ForEach(Partitioner.Create(0, individuals.Length, chunkSize),
+			chunk =>
+			{
+				workerList.Add(Mutate(individuals.Take(chunk.Item1..chunk.Item2).ToArray()));
+			});
+
+			return workerList.Aggregate(new Individual[0], (acc, item) => acc.Concat(item).ToArray());
 		}
 
 		private Population Replace(Individual[] currentPopulation, Individual[] offsprings, Individual[] mutants)
@@ -308,8 +335,8 @@ namespace Tsp.Controllers
 			{
 				var currentPopulation = pop.GetIndividualsCopy();
 				var parents = Select(currentPopulation);
-				var offsprings = Crossover(parents);
-				var mutants = Mutate(offsprings);
+				var offsprings = CrossoverAsync(parents);
+				var mutants = MutateAsync(offsprings);
 
 				pop = Replace(currentPopulation, offsprings, mutants);
 
