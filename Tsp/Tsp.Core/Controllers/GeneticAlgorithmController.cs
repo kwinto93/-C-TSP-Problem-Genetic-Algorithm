@@ -244,7 +244,7 @@ namespace Tsp.Controllers
 						var sourceCity = individual.CityModels[sourcePos];
 						var targetCity = individual.CityModels[targetPos];
 
-						var mutant = new Individual() { CityModels = individual.CityModels };
+						var mutant = new Individual() { CityModels = individual.CityModels.ToArray() };
 						mutant.CityModels[targetPos] = sourceCity;
 						mutant.CityModels[sourcePos] = targetCity;
 
