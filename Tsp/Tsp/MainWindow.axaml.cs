@@ -199,7 +199,7 @@ namespace Tsp
 				_algorithmCancellationToken.Cancel();
 			_viewModel.ProgressBarValue = 0;
 
-			ClearAndSaveAll();
+			// ClearAndSaveAll();
 		}
 
 		private void ButtonHillStart_Click(object sender, RoutedEventArgs e)

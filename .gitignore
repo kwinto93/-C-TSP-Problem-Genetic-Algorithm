@@ -190,3 +190,6 @@ ModelManifest.xml
 
 *.csv
 .vscode
+
+*.nettrace
+*.speedscope.json

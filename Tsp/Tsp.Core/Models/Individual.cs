@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Tsp.Helpers;
 
 namespace Tsp.Models
 {
@@ -22,17 +23,19 @@ namespace Tsp.Models
 			set { _overallDistance = value; }
 		}
 
+		private ulong individualRevision = 1;
+		private ulong lastCalculationRevision = 0;
+
 		private CityModel[] _cityModels;
 
 		public CityModel[] CityModels
 		{
 			get { return _cityModels; }
-			set { _cityModels = value; }
-		}
-
-		private double DistanceBetweenCities(CityModel city1, CityModel city2)
-		{
-			return Math.Sqrt(Math.Pow(city2.CityX - city1.CityX, 2) + Math.Pow(city2.CityY - city1.CityY, 2));
+			set
+			{
+				individualRevision++;
+				_cityModels = value;
+			}
 		}
 
 		/// <summary>
@@ -40,12 +43,20 @@ namespace Tsp.Models
 		/// </summary>
 		public ulong CalculateOverallDistance()
 		{
+			if (individualRevision == lastCalculationRevision)
+			{
+				return OverallDistance;
+			}
+
 			OverallDistance = 0;
 			if (_cityModels != null)
 			{
+				// to make less calculations and cache values
+				lastCalculationRevision = individualRevision;
+
 				for (int i = 0; i < _cityModels.Length - 1; i++) // -1, because we bring one city ahead
 				{
-					_overallDistance += (ulong)DistanceBetweenCities(_cityModels[i], _cityModels[i + 1]);
+					OverallDistance += (ulong)DistanceStaticMemoryCache.GetCachedValueOrCalculate(_cityModels[i], _cityModels[i + 1]);
 				}
 			}
 

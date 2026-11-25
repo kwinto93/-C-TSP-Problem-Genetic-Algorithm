@@ -8,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic;
 using Tsp.Comparers;
+using Tsp.Helpers;
 using Tsp.Models;
 using Tsp.ViewModels;
 
@@ -294,6 +295,8 @@ namespace Tsp.Controllers
 
 		public void DoAlgorithm(CancellationToken token)
 		{
+			DistanceStaticMemoryCache.Init(_cityModels.Count());
+
 			Population pop = InitPopulation();
 
 			var evaluate = EvaluatePopAndSetBest(pop);
