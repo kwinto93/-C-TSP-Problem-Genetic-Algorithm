@@ -12,155 +12,155 @@ using Tsp.Models;
 
 namespace Tsp.Controllers
 {
-    public class LoadTspFileController
-    {
-        private const string LoadingStartTrigger = "NODE_COORD_SECTION";
-        private const string FileEndTrigger = "EOF";
-        private const string DimensionProperty = "DIMENSION";
-        private string[] _loadingStates = { "Wczytywanie pliku", "Przetwarzanie danych" };
-        private string _filePath;
+	public class LoadTspFileController
+	{
+		private const string LoadingStartTrigger = "NODE_COORD_SECTION";
+		private const string FileEndTrigger = "EOF";
+		private const string DimensionProperty = "DIMENSION";
+		private string[] _loadingStates = { "Loading file", "Processing data" };
+		private string _filePath;
 
-        public LoadTspFileController(string filePath)
-        {
-            _filePath = filePath;
-        }
+		public LoadTspFileController(string filePath)
+		{
+			_filePath = filePath;
+		}
 
-        private Tuple<string, int> NextNumber(string str)
-        {
-            string nextNumber = "";
+		private Tuple<string, int> NextNumber(string str)
+		{
+			string nextNumber = "";
 
-            int pos = 0;
-            while (pos < str.Length && !Char.IsDigit(str[pos])) // skipping
-                pos++;
+			int pos = 0;
+			while (pos < str.Length && !Char.IsDigit(str[pos])) // skipping
+				pos++;
 
-            // loading number
-            if (pos <= str.Length - 1)
-                do
-                {
-                    nextNumber += str[pos];
-                    pos++;
-                } while (pos < str.Length && (Char.IsDigit(str[pos]) || str[pos].Equals('.')));
+			// loading number
+			if (pos <= str.Length - 1)
+				do
+				{
+					nextNumber += str[pos];
+					pos++;
+				} while (pos < str.Length && (Char.IsDigit(str[pos]) || str[pos].Equals('.')));
 
-            return new Tuple<string, int>(nextNumber, pos);
-        }
+			return new Tuple<string, int>(nextNumber, pos);
+		}
 
-        private string[] SliceString(string str)
-        {
-            string[] sliceStrings = new string[2];
-            
-            var cityNum = NextNumber(str);
-            string tmp = str.Substring(cityNum.Item2);
+		private string[] SliceString(string str)
+		{
+			string[] sliceStrings = new string[2];
 
-            var firstNum = NextNumber(tmp);
-            sliceStrings[0] = firstNum.Item1;
-            sliceStrings[1] = NextNumber(tmp.Substring(firstNum.Item2)).Item1;
+			var cityNum = NextNumber(str);
+			string tmp = str.Substring(cityNum.Item2);
 
-            Debug.WriteLine(sliceStrings[0] + " " + sliceStrings[1]);
+			var firstNum = NextNumber(tmp);
+			sliceStrings[0] = firstNum.Item1;
+			sliceStrings[1] = NextNumber(tmp.Substring(firstNum.Item2)).Item1;
 
-            return sliceStrings;
-        }
+			Debug.WriteLine(sliceStrings[0] + " " + sliceStrings[1]);
 
-        private List<CityModel> ExportCities(List<string> fileLines)
-        {
-            if (OnLoadingStateChangedEvent != null)
-                OnLoadingStateChangedEvent(_loadingStates[1]);
+			return sliceStrings;
+		}
 
-            bool load = false;
-            int cityNumber = 0;
-            int numberOfCities = 0;
-            List<CityModel> cities = new List<CityModel>(fileLines.Count);
-            foreach (var fileLine in fileLines)
-            {
-                if (load && !fileLine.Equals(FileEndTrigger))
-                {
-                    string[] str = SliceString(fileLine);
+		private List<CityModel> ExportCities(List<string> fileLines)
+		{
+			if (OnLoadingStateChangedEvent != null)
+				OnLoadingStateChangedEvent(_loadingStates[1]);
 
-                    double x = 0d, y = 0d;
-                    try
-                    {
-                        x = Double.Parse(str[0], CultureInfo.InvariantCulture);
-                        y = Double.Parse(str[1], CultureInfo.InvariantCulture);
-                    }
-                    catch (Exception e)
-                    {
-                        x = Int32.Parse(str[0], CultureInfo.InvariantCulture);
-                        y = Int32.Parse(str[1], CultureInfo.InvariantCulture);
+			bool load = false;
+			int cityNumber = 0;
+			int numberOfCities = 0;
+			List<CityModel> cities = new List<CityModel>(fileLines.Count);
+			foreach (var fileLine in fileLines)
+			{
+				if (load && !fileLine.Equals(FileEndTrigger))
+				{
+					string[] str = SliceString(fileLine);
 
-                        Debug.WriteLine(e.Message);
-                    }
+					double x = 0d, y = 0d;
+					try
+					{
+						x = Double.Parse(str[0], CultureInfo.InvariantCulture);
+						y = Double.Parse(str[1], CultureInfo.InvariantCulture);
+					}
+					catch (Exception e)
+					{
+						x = Int32.Parse(str[0], CultureInfo.InvariantCulture);
+						y = Int32.Parse(str[1], CultureInfo.InvariantCulture);
 
-                    cities.Add(new CityModel()
-                    {
-                        CityNumber = cityNumber,
-                        CityX = x,
-                        CityY = y
-                    });
+						Debug.WriteLine(e.Message);
+					}
 
-                    cityNumber++;
-                    if (OnLoadingProgressChangedEvent != null)
-                        OnLoadingProgressChangedEvent((int)(cityNumber * 100d / numberOfCities));
-                }
-                else if (fileLine.Equals(LoadingStartTrigger))
-                {
-                    load = true;
-                }
-                else if (fileLine.Contains(DimensionProperty))
-                {
-                    numberOfCities = Int32.Parse(NextNumber(fileLine).Item1);
-                    Debug.WriteLine(numberOfCities);
-                }
-            }
+					cities.Add(new CityModel()
+					{
+						CityNumber = cityNumber,
+						CityX = x,
+						CityY = y
+					});
 
-            return cities;
-        }
+					cityNumber++;
+					if (OnLoadingProgressChangedEvent != null)
+						OnLoadingProgressChangedEvent((int)(cityNumber * 100d / numberOfCities));
+				}
+				else if (fileLine.Equals(LoadingStartTrigger))
+				{
+					load = true;
+				}
+				else if (fileLine.Contains(DimensionProperty))
+				{
+					numberOfCities = Int32.Parse(NextNumber(fileLine).Item1);
+					Debug.WriteLine(numberOfCities);
+				}
+			}
 
-        private List<string> FileLines()
-        {
-            if (OnLoadingStateChangedEvent != null)
-                OnLoadingStateChangedEvent(_loadingStates[0]);
+			return cities;
+		}
 
-            int count = 0;
-            StreamReader countStreamReader = new StreamReader(_filePath);
-            int numberOfCharacters = countStreamReader.ReadToEnd().Length;
-            countStreamReader.Close();
+		private List<string> FileLines()
+		{
+			if (OnLoadingStateChangedEvent != null)
+				OnLoadingStateChangedEvent(_loadingStates[0]);
 
-            List<string> fileLines = new List<string>();
-            StreamReader streamReader = new StreamReader(_filePath);
+			int count = 0;
+			StreamReader countStreamReader = new StreamReader(_filePath);
+			int numberOfCharacters = countStreamReader.ReadToEnd().Length;
+			countStreamReader.Close();
 
-            while (!streamReader.EndOfStream)
-            {
-                string line = streamReader.ReadLine();
-                Debug.WriteLine(line);
-                fileLines.Add(line);
+			List<string> fileLines = new List<string>();
+			StreamReader streamReader = new StreamReader(_filePath);
 
-                count += line.Length;
-                if(OnLoadingProgressChangedEvent != null)
-                    OnLoadingProgressChangedEvent((int)(count * 100d / numberOfCharacters));
-            }
+			while (!streamReader.EndOfStream)
+			{
+				string line = streamReader.ReadLine();
+				Debug.WriteLine(line);
+				fileLines.Add(line);
 
-            streamReader.Close();
+				count += line.Length;
+				if (OnLoadingProgressChangedEvent != null)
+					OnLoadingProgressChangedEvent((int)(count * 100d / numberOfCharacters));
+			}
 
-            return fileLines;
-        }
+			streamReader.Close();
 
-        public void GetCities()
-        {
-            var exportedCitiesList = ExportCities(FileLines());
+			return fileLines;
+		}
 
-            if (OnLoadingFinishedEvent != null)
-                OnLoadingFinishedEvent(exportedCitiesList);
-        }
+		public void GetCities()
+		{
+			var exportedCitiesList = ExportCities(FileLines());
 
-        public delegate void OnLoadingFinishedEventHandler(List<CityModel> cities);
+			if (OnLoadingFinishedEvent != null)
+				OnLoadingFinishedEvent(exportedCitiesList);
+		}
 
-        public event OnLoadingFinishedEventHandler OnLoadingFinishedEvent;
+		public delegate void OnLoadingFinishedEventHandler(List<CityModel> cities);
 
-        public delegate void OnLoadingStateChangedEventHandler(string change);
+		public event OnLoadingFinishedEventHandler OnLoadingFinishedEvent;
 
-        public event OnLoadingStateChangedEventHandler OnLoadingStateChangedEvent;
+		public delegate void OnLoadingStateChangedEventHandler(string change);
 
-        public delegate void OnLoadingProgressChangedEventHandler(int progress);
+		public event OnLoadingStateChangedEventHandler OnLoadingStateChangedEvent;
 
-        public event OnLoadingProgressChangedEventHandler OnLoadingProgressChangedEvent;
-    }
+		public delegate void OnLoadingProgressChangedEventHandler(int progress);
+
+		public event OnLoadingProgressChangedEventHandler OnLoadingProgressChangedEvent;
+	}
 }
