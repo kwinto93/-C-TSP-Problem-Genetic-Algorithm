@@ -277,7 +277,6 @@ namespace Tsp.Controllers
 
 								mutant.CityModels[targetPos] = sourceCity;
 								mutant.CityModels[sourcePos] = targetCity;
-
 							}
 							break;
 						default:
@@ -285,8 +284,6 @@ namespace Tsp.Controllers
 							Array.Reverse(mutant.CityModels, startingPoint, segmentSize);
 							break;
 					}
-					Array.Reverse(mutant.CityModels, startingPoint, segmentSize);
-
 
 					workerList.Add(mutant);
 				}
@@ -326,9 +323,9 @@ namespace Tsp.Controllers
 			var halfPoint = populationSize / 2;
 			var quaterPoint = populationSize / 4;
 
-			var finalPopulation = offsprings.Take(0..halfPoint)
+			var finalPopulation = currentPopulation.Take(0..halfPoint)
 			.Concat(mutants.Take(0..quaterPoint))
-			.Concat(currentPopulation.Take(0..quaterPoint));
+			.Concat(offsprings.Take(0..quaterPoint));
 
 			// if because of rounding we are above or below, fill with parents/truncate
 			var finalPopulationSize = finalPopulation.Count();
