@@ -7,7 +7,7 @@
 	CanResize="False"
 	WindowState="Normal"
 	WindowStartupLocation="CenterScreen"
-	Title="Problem komiwojażera (TSP Problem) :: Mateusz Kordula :: Politechnika Wrocławska"
+	Title="TSP"
 	Height="768" Width="1280">
 	<Grid>
 		<Grid.Resources>
