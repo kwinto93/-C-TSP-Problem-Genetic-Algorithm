@@ -258,22 +258,35 @@ namespace Tsp.Controllers
 			{
 				if (_randomGenerator.NextInt64(100) < currentMutationPropability * 100d)
 				{
-					// shuffle segment of N cities
-					var shufflePoint = random.NextInt64(numberOfCities - segmentSize);
+					var mutationVariant = random.Next(2);
+
+					var startingPoint = random.Next(numberOfCities - segmentSize);
 					var mutant = new Individual() { CityModels = individual.CityModels.ToArray() };
 
-					for (int i = 0; i < segmentSize; i++)
+					switch (mutationVariant)
 					{
-						var sourcePos = shufflePoint + i;
-						var targetPos = shufflePoint + random.NextInt64(segmentSize);
+						case 0:
+							// shuffle segment of N cities
+							for (int i = 0; i < segmentSize; i++)
+							{
+								var sourcePos = startingPoint + i;
+								var targetPos = startingPoint + random.NextInt64(segmentSize);
 
-						var sourceCity = mutant.CityModels[sourcePos];
-						var targetCity = mutant.CityModels[targetPos];
+								var sourceCity = mutant.CityModels[sourcePos];
+								var targetCity = mutant.CityModels[targetPos];
 
-						mutant.CityModels[targetPos] = sourceCity;
-						mutant.CityModels[sourcePos] = targetCity;
+								mutant.CityModels[targetPos] = sourceCity;
+								mutant.CityModels[sourcePos] = targetCity;
 
+							}
+							break;
+						default:
+							// reverse a segment
+							Array.Reverse(mutant.CityModels, startingPoint, segmentSize);
+							break;
 					}
+					Array.Reverse(mutant.CityModels, startingPoint, segmentSize);
+
 
 					workerList.Add(mutant);
 				}
