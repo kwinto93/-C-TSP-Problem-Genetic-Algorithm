@@ -260,21 +260,22 @@ namespace Tsp.Controllers
 				{
 					// shuffle segment of N cities
 					var shufflePoint = random.NextInt64(numberOfCities - segmentSize);
+					var mutant = new Individual() { CityModels = individual.CityModels.ToArray() };
 
 					for (int i = 0; i < segmentSize; i++)
 					{
 						var sourcePos = shufflePoint + i;
 						var targetPos = shufflePoint + random.NextInt64(segmentSize);
 
-						var sourceCity = individual.CityModels[sourcePos];
-						var targetCity = individual.CityModels[targetPos];
+						var sourceCity = mutant.CityModels[sourcePos];
+						var targetCity = mutant.CityModels[targetPos];
 
-						var mutant = new Individual() { CityModels = individual.CityModels.ToArray() };
 						mutant.CityModels[targetPos] = sourceCity;
 						mutant.CityModels[sourcePos] = targetCity;
 
-						workerList.Add(mutant);
 					}
+
+					workerList.Add(mutant);
 				}
 			}
 
@@ -334,6 +335,10 @@ namespace Tsp.Controllers
 		public void DoAlgorithm(CancellationToken token)
 		{
 			DistanceStaticMemoryCache.Init(_cityModels.Count());
+			_bestIndividual = null;
+			_bestGenerationNumber = 0;
+			_optionsViewModel.BestInfo = null;
+
 			var currentMutationPropability = _optionsViewModel.MutationProbability;
 			var mutationDeclineStep = (currentMutationPropability - 0.01d) / _optionsViewModel.MaxGenerationCount;
 
