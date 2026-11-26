@@ -1,5 +1,5 @@
 # -C-TSP-Problem-Genetic-Algorithm
-Application solving TSP (Travelling salesman problem) problem using genetic algorithm
+Application solving TSP (Travelling salesman problem) problem using hybrid aproach - genetic algorithm and nearest neighbours.
 
 ![alt tag](https://cloud.githubusercontent.com/assets/4293290/7105540/0e66c408-e11f-11e4-9d85-7bdef2c24367.PNG)
 

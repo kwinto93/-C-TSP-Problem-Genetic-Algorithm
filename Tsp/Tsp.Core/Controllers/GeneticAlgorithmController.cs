@@ -161,6 +161,7 @@ namespace Tsp.Controllers
 			var parentsStack = new Stack<Individual>(parents);
 			var numberOfCities = _cityModels.Count();
 			var offsprings = new List<Individual>();
+			var numberOfCitiesToCopy = numberOfCities * 0.3;
 
 			// if no more 2 parents left - end
 			while (parentsStack.Count >= 2)
@@ -182,8 +183,22 @@ namespace Tsp.Controllers
 				var startIdTwo = Array.FindIndex(parentTwo.CityModels, x => CityEquality(x, startCity));
 				var parentTwoAligned = parentTwo.CityModels.Take(startIdTwo..numberOfCities).Concat(parentTwo.CityModels.Take(0..startIdTwo)).ToArray();
 
-				// iterate through parent 1 from starting city
 				var citiesVisitedIds = new HashSet<int>(numberOfCities);
+
+				foreach (CityModel cityTwo in parentTwoAligned.ToArray())
+				{
+					// if all copied just break
+					if (numberOfCitiesToCopy <= 0)
+					{
+						break;
+					}
+
+					numberOfCitiesToCopy--;
+
+					workerList.Add(cityTwo);
+					citiesVisitedIds.Add(cityTwo.CityNumber);
+				}
+
 				foreach (CityModel cityOne in parentOneAligned)
 				{
 					// if we used all cities, we are done
@@ -199,18 +214,6 @@ namespace Tsp.Controllers
 						citiesVisitedIds.Add(cityOne.CityNumber);
 					}
 
-					foreach (CityModel cityTwo in parentTwoAligned.ToArray())
-					{
-						// if not added yet, take from parent two
-						if (!citiesVisitedIds.Contains(cityTwo.CityNumber))
-						{
-							workerList.Add(cityTwo);
-							citiesVisitedIds.Add(cityTwo.CityNumber);
-
-							// don't search for next, let's bring from the first parent
-							break;
-						}
-					}
 				}
 
 				if (workerList.Count() != numberOfCities)
