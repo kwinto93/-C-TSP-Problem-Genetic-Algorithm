@@ -35,7 +35,7 @@ namespace Tsp.ViewModels
 			set { _progressBarValue = value; OnPropertyChanged(); }
 		}
 
-		private double _mutationProbability = 1.0d;
+		private double _mutationProbability = 0.5d;
 
 		public double MutationProbability
 		{

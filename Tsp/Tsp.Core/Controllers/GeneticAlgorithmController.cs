@@ -125,7 +125,7 @@ namespace Tsp.Controllers
 		{
 			var best = pop.GetBestFitness();
 
-			if (_bestIndividual != null && best.Item2.Fitness <= _bestIndividual.Fitness)
+			if (_bestIndividual != null && best.Item2.Fitness < _bestIndividual.Fitness)
 			{
 				_bestGenerationNumber = _currentGenerationNum;
 				_bestIndividual = best.Item2;
@@ -239,7 +239,7 @@ namespace Tsp.Controllers
 			return workerList.Aggregate(new Individual[0], (acc, item) => acc.Concat(item).ToArray());
 		}
 
-		private Individual[] Mutate(Individual[] individuals)
+		private Individual[] Mutate(Individual[] individuals, double currentMutationPropability)
 		{
 			int segmentSize = _optionsViewModel.ShuffleChunkSize;
 			int numberOfCities = _cityModels.Count();
@@ -253,7 +253,7 @@ namespace Tsp.Controllers
 
 			foreach (Individual individual in individuals)
 			{
-				if (_randomGenerator.NextInt64(100) < _optionsViewModel.MutationProbability * 100d)
+				if (_randomGenerator.NextInt64(100) < currentMutationPropability * 100d)
 				{
 					// shuffle segment of N cities
 					var shufflePoint = random.NextInt64(numberOfCities - segmentSize);
@@ -278,14 +278,14 @@ namespace Tsp.Controllers
 			return workerList.ToArray();
 		}
 
-		private Individual[] MutateAsync(Individual[] individuals)
+		private Individual[] MutateAsync(Individual[] individuals, double currentMutationPropability)
 		{
 			var workerList = new ConcurrentBag<Individual[]>();
 			var chunkSize = individuals.Count() / Environment.ProcessorCount;
 			Parallel.ForEach(Partitioner.Create(0, individuals.Length, chunkSize),
 			chunk =>
 			{
-				workerList.Add(Mutate(individuals.Take(chunk.Item1..chunk.Item2).ToArray()));
+				workerList.Add(Mutate(individuals.Take(chunk.Item1..chunk.Item2).ToArray(), currentMutationPropability));
 			});
 
 			return workerList.Aggregate(new Individual[0], (acc, item) => acc.Concat(item).ToArray());
@@ -331,6 +331,8 @@ namespace Tsp.Controllers
 		public void DoAlgorithm(CancellationToken token)
 		{
 			DistanceStaticMemoryCache.Init(_cityModels.Count());
+			var currentMutationPropability = _optionsViewModel.MutationProbability;
+			var mutationDeclineStep = (currentMutationPropability - 0.01d) / _optionsViewModel.MaxGenerationCount;
 
 			Population pop = InitPopulation();
 
@@ -342,9 +344,11 @@ namespace Tsp.Controllers
 			while (_optionsViewModel.MaxGenerationCount > _currentGenerationNum)
 			{
 				var currentPopulation = pop.GetIndividualsCopy();
+
 				var parents = Select(currentPopulation);
 				var offsprings = CrossoverAsync(parents);
-				var mutants = MutateAsync(offsprings);
+
+				var mutants = MutateAsync(currentPopulation, currentMutationPropability);
 
 				pop = Replace(currentPopulation, offsprings, mutants);
 
@@ -352,6 +356,7 @@ namespace Tsp.Controllers
 				PrintAndStoreEvaluateInfo(evaluate);
 
 				_currentGenerationNum++;
+				currentMutationPropability -= mutationDeclineStep;
 
 				if (OnAlgorithmStateHasChangedEvent != null)
 					OnAlgorithmStateHasChangedEvent(_currentGenerationNum, _bestIndividual, _bestGenerationNumber);
