@@ -8,18 +8,25 @@ using Avalonia.Data.Converters;
 
 namespace Tsp.Converters
 {
-    public class BestInfoConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            string[] args = (string[]) value;
+	public class BestInfoConverter : IValueConverter
+	{
+		public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			if (value != null)
+			{
+				string[] args = (string[])value;
 
-            return args[0] + " (" + args[1] + ")";
-        }
+				return args[0] + " (" + args[1] + ")";
+			}
+			else
+			{
+				return "N/A";
+			}
+		}
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-        {
-            throw new NotImplementedException();
-        }
-    }
+		public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+		{
+			throw new NotImplementedException();
+		}
+	}
 }
