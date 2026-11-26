@@ -62,36 +62,44 @@ namespace Tsp.Controllers
 			private set { _bestGenerationNumber = value; }
 		}
 
-		private void ShuffleCities(CityModel[] cities, int source, int dest)
+		private Individual GenerateIndividualWithRandomNearestNeighbour()
 		{
-			CityModel tmp = cities[source];
-			cities[source] = cities[dest];
-			cities[dest] = tmp;
-		}
+			int numberOfCities = _cityModels.Count();
+			Random random = new Random();
 
-		private Individual GenerateIndividualWithGenesRandomOrder()
-		{
-			Individual ind = new Individual();
-			ind.CityModels = new CityModel[_cityModels.Count];
+			var startCity = _cityModels[random.Next(numberOfCities)];
 
-			int pos = 0;
-			foreach (var cityModel in _cityModels)
+			List<CityModel> tour = new List<CityModel>(numberOfCities)
 			{
-				ind.CityModels[pos] = cityModel;
-				pos++;
+				startCity
+			};
+
+			HashSet<CityModel> unvisited = [.. _cityModels];
+			unvisited.Remove(startCity);
+
+			while (unvisited.Count() > 0)
+			{
+				CityModel currentCity = tour.Last();
+				CityModel firstUnvisited = unvisited.First();
+
+				double shortestRoute = DistanceStaticMemoryCache.GetCachedValueOrCalculate(firstUnvisited, currentCity);
+				CityModel nearestNeighbour = unvisited.First();
+
+				foreach (CityModel city in unvisited)
+				{
+					var routeLength = DistanceStaticMemoryCache.GetCachedValueOrCalculate(city, currentCity);
+					if (shortestRoute < 0 || routeLength < shortestRoute)
+					{
+						shortestRoute = routeLength;
+						nearestNeighbour = city;
+					}
+				}
+
+				tour.Add(nearestNeighbour);
+				unvisited.Remove(nearestNeighbour);
 			}
 
-			// shuffle
-			Random rand = new Random(_randomGenerator.Next(_optionsViewModel.PopulationSize));
-			const int shuffleMin = 0;
-			int numberOfShuffles = rand.Next(shuffleMin, _cityModels.Count);
-			for (int i = 0; i < numberOfShuffles; i++)
-			{
-				var cities = ind.CityModels;
-				ShuffleCities(cities, rand.Next(_cityModels.Count - 1), rand.Next(_cityModels.Count - 1));
-			}
-
-			return ind;
+			return new Individual() { CityModels = tour.ToArray() };
 		}
 
 		private void PrintAndStoreEvaluateInfo(Tuple<ulong, Individual, double, ulong> info)
@@ -103,21 +111,21 @@ namespace Tsp.Controllers
 
 		private Population InitPopulation()
 		{
-			var workerList = new List<Individual>(_optionsViewModel.PopulationSize);
+			var workerList = new ConcurrentBag<Individual>();
 
-			for (int i = 0; i < _optionsViewModel.PopulationSize; i++)
+			Parallel.For(0, _optionsViewModel.PopulationSize, i =>
 			{
-				workerList.Add(GenerateIndividualWithGenesRandomOrder());
-			}
+				workerList.Add(GenerateIndividualWithRandomNearestNeighbour());
+			});
 
-			return new Population(workerList);
+			return new Population(workerList.ToList());
 		}
 
 		private Tuple<ulong, Individual, double, ulong> EvaluatePopAndSetBest(Population pop)
 		{
 			var best = pop.GetBestFitness();
 
-			if (_bestIndividual != null && best.Item2.Fitness < _bestIndividual.Fitness)
+			if (_bestIndividual != null && best.Item2.Fitness <= _bestIndividual.Fitness)
 			{
 				_bestGenerationNumber = _currentGenerationNum;
 				_bestIndividual = best.Item2;

@@ -28,7 +28,7 @@ namespace Tsp.Models
 		private ulong individualRevision = 1;
 		private ulong lastCalculationRevision = 0;
 
-		private CityModel[] _cityModels;
+		private CityModel[] _cityModels = [];
 
 		public CityModel[] CityModels
 		{
@@ -58,20 +58,13 @@ namespace Tsp.Models
 				// to make less calculations and cache values
 				lastCalculationRevision = individualRevision;
 
-				ulong maxDistance = 0;
 				for (int i = 0; i < _cityModels.Length - 1; i++) // -1, because we bring one city ahead
 				{
 					var distance = (ulong)DistanceStaticMemoryCache.GetCachedValueOrCalculate(_cityModels[i], _cityModels[i + 1]);
 					OverallDistance += distance;
-
-					if (distance > maxDistance)
-					{
-						maxDistance = distance;
-					}
 				}
 
-				// the most important is overall distance, but also we would like to penalize long distance between two cities
-				Fitness = OverallDistance + maxDistance * (ulong)_cityModels.Length;
+				Fitness = OverallDistance;
 			}
 
 			return Fitness;
