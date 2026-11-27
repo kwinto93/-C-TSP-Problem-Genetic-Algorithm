@@ -161,11 +161,11 @@ namespace Tsp.Controllers
 			var parentsStack = new Stack<Individual>(parents);
 			var numberOfCities = _cityModels.Count();
 			var offsprings = new List<Individual>();
-			var numberOfCitiesToCopy = numberOfCities * 0.3;
 
 			// if no more 2 parents left - end
 			while (parentsStack.Count >= 2)
 			{
+				var numberOfCitiesToCopy = numberOfCities * 0.3;
 				var workerList = new List<CityModel>();
 				var parentOne = parentsStack.Pop();
 				var parentTwo = parentsStack.Pop();
