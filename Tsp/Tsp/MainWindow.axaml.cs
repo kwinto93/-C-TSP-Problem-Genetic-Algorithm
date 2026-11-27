@@ -26,7 +26,7 @@ namespace Tsp
 		private GeneticAlgorithmController _geneticAlgorithmController;
 		private List<Tuple<int, ulong, double, ulong>> _infoBacklog;
 		private Individual _bestInd;
-		private int _lastBest;
+		private int _lastBest = -1;
 		private ProgressWindow _progressWindow;
 		private const double MapPadding = 5d;
 		private double _mapScale = 1d;
@@ -189,6 +189,7 @@ namespace Tsp
 				drawingRoutes.DrawRoutes(MapGrid);
 				_viewModel.BestInfo = new[] { bestInd.OverallDistance.ToString(), bestGenNum.ToString() };
 				_bestInd = bestInd;
+				_lastBest = bestGenNum;
 			}
 
 			_viewModel.CurrentGeneration = progress;
