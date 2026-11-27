@@ -83,7 +83,7 @@
 						Text="{Binding Path=MutationProbability, Mode=OneWay}"></TextBlock>
 				</Grid>
 
-				<Label HorizontalAlignment="Left" Content="Mutation shuffle chunk size: "
+				<Label HorizontalAlignment="Left" Content="Mutation max segment size: "
 					Grid.Row="2"
 					Grid.Column="0"></Label>
 				<Grid Grid.Row="2" Grid.Column="1">

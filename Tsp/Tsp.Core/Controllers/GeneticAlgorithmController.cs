@@ -244,46 +244,25 @@ namespace Tsp.Controllers
 
 		private Individual[] Mutate(Individual[] individuals, double currentMutationPropability)
 		{
-			int segmentSize = _optionsViewModel.ShuffleChunkSize;
+			int maxSegmentSize = _optionsViewModel.ShuffleChunkSize;
 			int numberOfCities = _cityModels.Count();
 			var random = new Random();
 			var workerList = new List<Individual>();
 
-			if (numberOfCities < segmentSize)
+			if (numberOfCities < maxSegmentSize)
 			{
-				throw new Exception($"Not enough cities for mutation, at least {segmentSize} required");
+				throw new Exception($"Not enough cities for mutation, at least {maxSegmentSize} required");
 			}
 
 			foreach (Individual individual in individuals)
 			{
 				if (_randomGenerator.NextInt64(100) < currentMutationPropability * 100d)
 				{
-					var mutationVariant = random.Next(2);
-
+					var segmentSize = random.Next(maxSegmentSize - 1) + 1;
 					var startingPoint = random.Next(numberOfCities - segmentSize);
 					var mutant = new Individual() { CityModels = individual.CityModels.ToArray() };
 
-					switch (mutationVariant)
-					{
-						case 0:
-							// shuffle segment of N cities
-							for (int i = 0; i < segmentSize; i++)
-							{
-								var sourcePos = startingPoint + i;
-								var targetPos = startingPoint + random.NextInt64(segmentSize);
-
-								var sourceCity = mutant.CityModels[sourcePos];
-								var targetCity = mutant.CityModels[targetPos];
-
-								mutant.CityModels[targetPos] = sourceCity;
-								mutant.CityModels[sourcePos] = targetCity;
-							}
-							break;
-						default:
-							// reverse a segment
-							Array.Reverse(mutant.CityModels, startingPoint, segmentSize);
-							break;
-					}
+					Array.Reverse(mutant.CityModels, startingPoint, segmentSize);
 
 					workerList.Add(mutant);
 				}
