@@ -64,6 +64,9 @@ namespace Tsp.Models
 					OverallDistance += distance;
 				}
 
+				// add a trip from end to beginning
+				OverallDistance += (ulong)DistanceStaticMemoryCache.GetCachedValueOrCalculate(_cityModels[0], _cityModels[_cityModels.Length - 1]);
+
 				Fitness = OverallDistance;
 			}
 
