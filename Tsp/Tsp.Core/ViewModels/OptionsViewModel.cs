@@ -43,9 +43,9 @@ namespace Tsp.ViewModels
 			set { _mutationProbability = value; OnPropertyChanged(); }
 		}
 
-		private int _shuffleChunkSize = 4;
+		private double _shuffleChunkSize = 0.1;
 
-		public int ShuffleChunkSize
+		public double ShuffleChunkSize
 		{
 			get { return _shuffleChunkSize; }
 			set { _shuffleChunkSize = value; OnPropertyChanged(); }

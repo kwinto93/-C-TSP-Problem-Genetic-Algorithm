@@ -83,7 +83,7 @@
 						Text="{Binding Path=MutationProbability, Mode=OneWay}"></TextBlock>
 				</Grid>
 
-				<Label HorizontalAlignment="Left" Content="Mutation max segment size: "
+				<Label HorizontalAlignment="Left" Content="Mutation min segment %: "
 					Grid.Row="2"
 					Grid.Column="0"></Label>
 				<Grid Grid.Row="2" Grid.Column="1">
@@ -92,9 +92,9 @@
 						<ColumnDefinition Width="*"></ColumnDefinition>
 					</Grid.ColumnDefinitions>
 					<Slider IsEnabled="{Binding ControlsEnabled, Mode=OneWay}"
-						Minimum="2"
-						Maximum="20"
-						TickFrequency="1"
+						Minimum="0.01"
+						Maximum="1"
+						TickFrequency="0.01"
 						IsSnapToTickEnabled="True"
 						Value="{Binding Path=ShuffleChunkSize, Mode=TwoWay}"
 						VerticalAlignment="Center"

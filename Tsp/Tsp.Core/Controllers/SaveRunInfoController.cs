@@ -15,7 +15,7 @@ public class SaveRunInfoController
 		int maxGenerationsCount,
 		int shortestRoute,
 		int shortestRouteGeneration,
-		int shuffleChunkSize
+		double shuffleChunkSize
 	)
 	{
 		var path = "log.csv";
@@ -55,7 +55,7 @@ public class SaveRunInfoController
 			shortestRoute + ";" +
 			shortestRouteGeneration + ";" +
 			(elapsedSeconds / (double)iterationsCount).ToString("F2") + ";" +
-			shuffleChunkSize
+			shuffleChunkSize.ToString("F2")
 			);
 
 		streamWriter.Close();

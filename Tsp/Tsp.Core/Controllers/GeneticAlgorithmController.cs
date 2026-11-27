@@ -244,8 +244,9 @@ namespace Tsp.Controllers
 
 		private Individual[] Mutate(Individual[] individuals, double currentMutationPropability)
 		{
-			int maxSegmentSize = _optionsViewModel.ShuffleChunkSize;
 			int numberOfCities = _cityModels.Count();
+			int minSegmentSize = (int)(numberOfCities * _optionsViewModel.ShuffleChunkSize);
+			int maxSegmentSize = numberOfCities;
 			var random = new Random();
 			var workerList = new List<Individual>();
 
@@ -258,7 +259,7 @@ namespace Tsp.Controllers
 			{
 				if (_randomGenerator.NextInt64(100) < currentMutationPropability * 100d)
 				{
-					var segmentSize = random.Next(maxSegmentSize - 1) + 1;
+					var segmentSize = random.Next(maxSegmentSize - minSegmentSize) + minSegmentSize;
 					var startingPoint = random.Next(numberOfCities - segmentSize);
 					var mutant = new Individual() { CityModels = individual.CityModels.ToArray() };
 
